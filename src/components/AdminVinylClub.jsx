@@ -45,7 +45,7 @@ const STATUS_LABELS = {
   cancelled: "Cancelada",
 };
 
-const CUOTA_MENSUAL = 70000;
+const CUOTA_MENSUAL = 80000;
 const DIAS_PAGO_VIGENTE = 31;
 
 const FILTROS = [

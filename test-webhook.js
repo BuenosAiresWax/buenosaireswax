@@ -36,7 +36,7 @@ const testPayloads = [
     payload: {
       action: "created",
       application_id: "911852538158561",
-      data: { id: "98765", preapproval_id: "123456", status: "approved", transaction_amount: 70000 },
+      data: { id: "98765", preapproval_id: "123456", status: "approved", transaction_amount: 80000 },
       date: "2021-11-01T02:02:02Z",
       entity: "payment",
       id: "98765",

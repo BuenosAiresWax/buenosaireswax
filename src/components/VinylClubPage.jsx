@@ -37,7 +37,7 @@ const NIVELES_DEFAULT = [
 ];
 
 const MAX_PREFERENCIAS = 6;
-const CLUB_PRICE = "$70.000";
+const CLUB_PRICE = "$80.000";
 
 const STEPS = [
   { id: 0, label: "Datos personales" },
