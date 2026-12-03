@@ -115,7 +115,8 @@ function AppLayout() {
     location.pathname.startsWith("/club/");
   const isNavidadRoute =
     location.pathname === "/navidad" ||
-    location.pathname.startsWith("/navidad/");
+    location.pathname.startsWith("/navidad/") ||
+    (location.pathname === "/" && features.homeRoute === "/navidad");
 
   return (
     <div

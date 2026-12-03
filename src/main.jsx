@@ -17,6 +17,7 @@ import CatalogPage from "./components/CatalogPage.jsx";
 import CatalogAccessGate from "./components/CatalogAccessGate.jsx";
 import VinylClubPage from "./components/VinylClubPage.jsx";
 import NavidadBoxPage from "./components/NavidadBoxPage.jsx";
+import HomePageRoute from "./components/HomePageRoute.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -26,7 +27,7 @@ createRoot(document.getElementById("root")).render(
           <HashRouter>
             <Routes>
               <Route path="/" element={<AppLayout />}>
-                <Route index element={<App />} />
+                <Route index element={<HomePageRoute />} />
                 <Route
                   path="drop"
                   element={

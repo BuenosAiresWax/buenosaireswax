@@ -39,7 +39,11 @@ function NavidadBoxPage() {
   const [codigoPostal, setCodigoPostal] = useState("");
   const [notas, setNotas] = useState("");
   const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
+  const [whatsappFallbackUrl, setWhatsappFallbackUrl] = useState("");
   const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const formDisabled = loading || submitted;
 
   const formRef = useRef(null);
 
@@ -81,26 +85,22 @@ function NavidadBoxPage() {
       return;
     }
 
-    const checkoutUrl = String(selectedBox.paymentLink || "").trim();
-    if (!checkoutUrl) {
-      setError(
-        "La caja todavía no está disponible para la compra. Probá nuevamente en unos minutos.",
-      );
-      return;
-    }
-
-    if (!/^https?:\/\//i.test(checkoutUrl)) {
-      setError(
-        "El link de pago de la caja no es válido. Escribinos por WhatsApp para completar la compra.",
-      );
-      return;
-    }
-
     setError(null);
+    setSuccess(null);
+    setWhatsappFallbackUrl("");
     setLoading(true);
+    let whatsappWindow = null;
+    try {
+      whatsappWindow = window.open("about:blank", "_blank");
+      if (whatsappWindow) whatsappWindow.opener = null;
+    } catch (openError) {
+      console.warn("No se pudo preparar WhatsApp en una nueva pestaña:", openError);
+    }
+
+    const orderId = buildOrderId(nombre);
 
     try {
-      await setDoc(doc(db, BOX_NAVIDAD_COLLECTION, buildOrderId(nombre)), {
+      await setDoc(doc(db, BOX_NAVIDAD_COLLECTION, orderId), {
         boxId: selectedBox.id,
         boxNombre: selectedBox.nombre,
         precio: selectedBox.precio,
@@ -113,11 +113,12 @@ function NavidadBoxPage() {
         ciudad: ciudad.trim(),
         codigoPostal: codigoPostal.trim(),
         notas: notas.trim(),
-        estado: "pendiente_pago",
+        estado: "reservado",
         fechaAlta: new Date().toISOString(),
       });
     } catch (saveError) {
       console.error("No se pudo guardar el pedido de Box Navidad:", saveError);
+      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
       setError(
         "No pudimos registrar tu pedido. Revisá tu conexión e intentá nuevamente.",
       );
@@ -125,14 +126,62 @@ function NavidadBoxPage() {
       return;
     }
 
-    try {
-      window.location.assign(checkoutUrl);
-    } catch {
-      setError(
-        "No se pudo iniciar el pago. Escribinos por WhatsApp para completar la compra.",
-      );
-      setLoading(false);
+    const direccionCompleta = [
+      direccion.trim(),
+      departamento.trim(),
+      ciudad.trim(),
+      codigoPostal.trim(),
+    ]
+      .filter(Boolean)
+      .join(", ");
+    const mensaje = [
+      "¡Hola, BAWAX! 😊 Acabo de completar el formulario para reservar mi Caja Navideña.",
+      "",
+      "📦 *Mi reserva*",
+      `Pedido: ${orderId}`,
+      `Producto: ${selectedBox.nombre}`,
+      `Precio: ${formatPrice(selectedBox.precio)}`,
+      "",
+      "👤 *Mis datos*",
+      `Nombre: ${nombre.trim()}`,
+      `DNI: ${dni.trim()}`,
+      `Teléfono: ${telefono.trim()}`,
+      `Email: ${correo.trim().toLowerCase()}`,
+      `Dirección de envío: ${direccionCompleta}`,
+      ...(notas.trim() ? [`Dedicatoria: ${notas.trim()}`] : []),
+      "",
+      "💳 *Medio de pago*",
+      `Monto del pedido: *${formatPrice(selectedBox.precio)}*`,
+      "Alias: *BuenosAiresWax*",
+      "Una vez realizada la transferencia, compartí el comprobante por este medio para agilizar la confirmación del pedido.",
+      "El envío se cotiza aparte; nos comunicaremos a la brevedad para enviarte la cotización.",
+      "¡Muchas gracias! 🎄",
+    ].join("\n");
+    const whatsappUrl = `https://wa.me/${BOX_NAVIDAD_WHATSAPP}?text=${encodeURIComponent(
+      mensaje,
+    )}`;
+
+    setSubmitted(true);
+    setLoading(false);
+
+    if (whatsappWindow && !whatsappWindow.closed) {
+      try {
+        whatsappWindow.location.href = whatsappUrl;
+        setSuccess(
+          "¡Tu reserva quedó registrada! WhatsApp se abrió en otra pestaña con el mensaje preparado. Revisalo y presioná Enviar.",
+        );
+        return;
+      } catch (redirectError) {
+        console.error("No se pudo abrir WhatsApp en la nueva pestaña:", redirectError);
+        whatsappWindow.close();
+      }
     }
+
+    setWhatsappFallbackUrl(whatsappUrl);
+    setSuccess(
+      "¡Tu reserva quedó registrada! No pudimos abrir WhatsApp automáticamente. Usá el botón para enviar el mensaje.",
+    );
+
   };
 
   return (
@@ -206,6 +255,7 @@ function NavidadBoxPage() {
                     className="nb-package-btn"
                     onClick={() => selectPackage(box.id)}
                     aria-pressed={selected}
+                    disabled={formDisabled}
                   >
                     {selected ? "Caja seleccionada" : "Quiero esta caja"}
                   </button>
@@ -231,9 +281,9 @@ function NavidadBoxPage() {
           <div className="nb-form-alert" role="alert">
             <span className="nb-form-alert-icon">!</span>
             <span>
-              <strong>Importante:</strong> usá el mismo nombre, DNI y correo
-              electrónico asociados a tu cuenta de Mercado Pago para completar
-              el pago.
+              <strong>Tu caja quedará reservada</strong> cuando completes el
+              formulario. Después se abrirá WhatsApp con los datos del pedido
+              para coordinar el pago y el envío.
             </span>
           </div>
         </div>
@@ -248,7 +298,7 @@ function NavidadBoxPage() {
                   value={nombre}
                   onChange={(event) => setNombre(event.target.value)}
                   placeholder="Nombre y apellido"
-                  disabled={loading}
+                  disabled={formDisabled}
                   required
                 />
               </label>
@@ -263,7 +313,7 @@ function NavidadBoxPage() {
                     setDni(event.target.value.replace(/\D/g, ""))
                   }
                   placeholder="Número de DNI"
-                  disabled={loading}
+                  disabled={formDisabled}
                   required
                 />
               </label>
@@ -275,7 +325,7 @@ function NavidadBoxPage() {
                   value={correo}
                   onChange={(event) => setCorreo(event.target.value)}
                   placeholder="tu@email.com"
-                  disabled={loading}
+                  disabled={formDisabled}
                   required
                 />
               </label>
@@ -289,7 +339,7 @@ function NavidadBoxPage() {
                     setTelefono(event.target.value.replace(/\D/g, ""))
                   }
                   placeholder="Código de área + número"
-                  disabled={loading}
+                  disabled={formDisabled}
                   required
                 />
               </label>
@@ -301,7 +351,7 @@ function NavidadBoxPage() {
                   value={direccion}
                   onChange={(event) => setDireccion(event.target.value)}
                   placeholder="Calle y número"
-                  disabled={loading}
+                  disabled={formDisabled}
                   required
                 />
               </label>
@@ -313,7 +363,7 @@ function NavidadBoxPage() {
                   value={departamento}
                   onChange={(event) => setDepartamento(event.target.value)}
                   placeholder="Opcional"
-                  disabled={loading}
+                  disabled={formDisabled}
                 />
               </label>
 
@@ -324,7 +374,7 @@ function NavidadBoxPage() {
                   value={ciudad}
                   onChange={(event) => setCiudad(event.target.value)}
                   placeholder="Ciudad"
-                  disabled={loading}
+                  disabled={formDisabled}
                   required
                 />
               </label>
@@ -336,7 +386,7 @@ function NavidadBoxPage() {
                   value={codigoPostal}
                   onChange={(event) => setCodigoPostal(event.target.value)}
                   placeholder="Código postal"
-                  disabled={loading}
+                  disabled={formDisabled}
                   required
                 />
               </label>
@@ -351,7 +401,7 @@ function NavidadBoxPage() {
                   placeholder="Escribinos el mensaje que querés incluir"
                   maxLength={180}
                   rows={3}
-                  disabled={loading}
+                  disabled={formDisabled}
                 />
                 <span className="nb-char-count">{notas.length}/180</span>
               </label>
@@ -365,21 +415,42 @@ function NavidadBoxPage() {
             </div>
           )}
 
+          {success && (
+            <div className="nb-success-banner" role="status" aria-live="polite">
+              <span className="nb-success-icon" aria-hidden="true">✓</span>
+              <div>
+                <span>{success}</span>
+                {whatsappFallbackUrl && (
+                  <a
+                    className="nb-whatsapp-fallback"
+                    href={whatsappFallbackUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Abrir WhatsApp
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
+
           <button
             type="submit"
             className="nb-submit"
-            disabled={loading || !selectedBox}
+            disabled={formDisabled || !selectedBox}
           >
-            {loading
-              ? "Redirigiendo al pago..."
-              : selectedBox
-                ? `Pagar ${formatPrice(selectedBox.precio)}`
-                : "Caja no disponible"}
+            {submitted
+              ? "Reserva registrada"
+              : loading
+                ? "Reservando tu caja..."
+                : selectedBox
+                  ? "Reservar mi caja y continuar por WhatsApp"
+                  : "Caja no disponible"}
           </button>
 
           <p className="nb-form-note">
-            Vas a ser redirigido a Mercado Pago para completar el pago de forma
-            segura.
+            La reserva se registra al enviar el formulario. Luego podrás enviar
+            el mensaje prearmado por WhatsApp para coordinar el pago y el envío.
           </p>
         </form>
 

@@ -4,6 +4,7 @@ import { db } from "../firebase/config";
 import "../styles/adminBoxNavidad.css";
 
 const ESTADOS = {
+  reservado: { label: "Reservado", color: "#d8b26e" },
   pendiente_pago: { label: "Iniciado", color: "#eab308" },
   pagado: { label: "Pagado", color: "#22c55e" },
   enviado: { label: "Enviado", color: "#5fd6ff" },
@@ -11,6 +12,7 @@ const ESTADOS = {
 };
 
 const ESTADO_OPCIONES = [
+  { value: "reservado", label: "Reservado" },
   { value: "pendiente_pago", label: "Iniciado (sin pago)" },
   { value: "pagado", label: "Pagado" },
   { value: "enviado", label: "Enviado" },
@@ -19,6 +21,7 @@ const ESTADO_OPCIONES = [
 
 const FILTROS = [
   { id: "todos", label: "Todos" },
+  { id: "reservados", label: "Reservados" },
   { id: "iniciados", label: "Iniciados" },
   { id: "pagados", label: "Pagados" },
   { id: "enviados", label: "Enviados" },
@@ -105,6 +108,7 @@ export default function AdminBoxNavidad() {
   const stats = useMemo(() => {
     const resumen = {
       total: pedidos.length,
+      reservados: 0,
       iniciados: 0,
       pagados: 0,
       enviados: 0,
@@ -114,6 +118,7 @@ export default function AdminBoxNavidad() {
 
     pedidos.forEach((pedido) => {
       const estado = getEstado(pedido);
+      if (estado === "reservado") resumen.reservados += 1;
       if (estado === "pendiente_pago") resumen.iniciados += 1;
       if (estado === "pagado") resumen.pagados += 1;
       if (estado === "enviado") resumen.enviados += 1;
@@ -131,6 +136,7 @@ export default function AdminBoxNavidad() {
 
     return pedidos.filter((pedido) => {
       const estado = getEstado(pedido);
+      if (filtro === "reservados" && estado !== "reservado") return false;
       if (filtro === "iniciados" && estado !== "pendiente_pago") return false;
       if (filtro === "pagados" && estado !== "pagado") return false;
       if (filtro === "enviados" && estado !== "enviado") return false;
@@ -184,7 +190,7 @@ export default function AdminBoxNavidad() {
         <div>
           <h1 className="bxa-title">Box Navidad · Pedidos</h1>
           <p className="bxa-subtitle">
-            Pedidos iniciados desde la página Navidad, en tiempo real.
+            Reservas recibidas desde la página Navidad, en tiempo real.
           </p>
         </div>
         <div className="bxa-live">
@@ -205,6 +211,14 @@ export default function AdminBoxNavidad() {
         >
           <span className="bxa-stat-value">{stats.total}</span>
           <span className="bxa-stat-label">Total</span>
+        </button>
+        <button
+          type="button"
+          className={`bxa-stat bxa-stat-pending${filtro === "reservados" ? " is-selected" : ""}`}
+          onClick={() => setFiltro("reservados")}
+        >
+          <span className="bxa-stat-value">{stats.reservados}</span>
+          <span className="bxa-stat-label">Reservados</span>
         </button>
         <button
           type="button"

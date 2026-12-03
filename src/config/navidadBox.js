@@ -18,6 +18,5 @@ export const BOX_NAVIDAD_PACKAGES = [
       "Compra única: no es una suscripción y no se renueva",
     ],
     destacado: false,
-    paymentLink: "",
   },
 ];

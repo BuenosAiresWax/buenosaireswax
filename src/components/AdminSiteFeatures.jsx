@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSiteFeatures } from "../context/SiteFeaturesContext";
-import { DEFAULT_SITE_FEATURES } from "../utils/siteFeatures";
+import { DEFAULT_SITE_FEATURES, HOME_ROUTES } from "../utils/siteFeatures";
 
 import "../styles/adminSiteFeatures.css";
 
@@ -41,6 +41,7 @@ export default function AdminSiteFeatures() {
   const { features, initialized, saveError, clearSaveError, setFeature } =
     useSiteFeatures();
   const [localFeatures, setLocalFeatures] = useState(features);
+  const [homeRouteDraft, setHomeRouteDraft] = useState(features.homeRoute);
   const [savingKey, setSavingKey] = useState(null);
   const [savedKey, setSavedKey] = useState(null);
   const [clubGenerosText, setClubGenerosText] = useState("");
@@ -48,7 +49,7 @@ export default function AdminSiteFeatures() {
   const [clubNivelesText, setClubNivelesText] = useState("");
   const [clubNotasPlaceholder, setClubNotasPlaceholder] = useState("");
 
-  const handleToggle = async (key, value) => {
+  const handleFeatureSave = async (key, value) => {
     setSavingKey(key);
     setSavedKey(null);
     clearSaveError();
@@ -67,6 +68,7 @@ export default function AdminSiteFeatures() {
 
   useEffect(() => {
     setLocalFeatures(features);
+    setHomeRouteDraft(features.homeRoute);
     const generosGuardados = features.clubGeneros || [];
     const generosViejos = generosGuardados.some((g) =>
       ["Chicago House", "Deep House", "Hardgroove"].includes(g)
@@ -110,12 +112,76 @@ export default function AdminSiteFeatures() {
       <div className="sf-header">
         <h2 className="sf-title">Ajustes del sitio</h2>
         <p className="sf-subtitle">
-          Los cambios se aplican en todo el sitio al instante, sin necesidad de
-          publicar.
+          Los cambios guardados se aplican en todo el sitio al instante, sin
+          necesidad de publicar.
         </p>
       </div>
 
       {saveError && <div className="sf-error">{saveError}</div>}
+
+      <section className="sf-section">
+        <div className="sf-section-header">
+          <h3 className="sf-section-title">
+            <span className="sf-item-icon" aria-hidden="true">⌂</span>
+            Página principal
+          </h3>
+          <p className="sf-section-desc">
+            Elegí qué página se muestra al entrar a la ruta principal del sitio
+            (/). Las páginas de producto requieren un ID y no se pueden elegir
+            como inicio.
+          </p>
+        </div>
+        <div className="sf-extra">
+          <label className="sf-label" htmlFor="sf-home-route">
+            Página que se mostrará en inicio
+            <select
+              id="sf-home-route"
+              className="sf-input"
+              value={homeRouteDraft}
+              disabled={savingKey === "homeRoute"}
+              onChange={(event) => {
+                setHomeRouteDraft(event.target.value);
+                setSavedKey(null);
+                clearSaveError();
+              }}
+            >
+              {HOME_ROUTES.map((route) => (
+                <option key={route.path} value={route.path}>
+                  {route.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <span
+            className={`sf-item-status ${
+              savingKey === "homeRoute"
+                ? "sf-item-status--saving"
+                : savedKey === "homeRoute"
+                  ? "sf-item-status--saved"
+                  : ""
+            }`}
+          >
+            {savingKey === "homeRoute"
+              ? "Guardando…"
+              : savedKey === "homeRoute"
+                ? "Guardado ✓"
+                : ""}
+          </span>
+          <div className="sf-extra-actions">
+            <button
+                type="button"
+                className="sf-save-btn"
+                disabled={
+                  savingKey === "homeRoute" ||
+                  homeRouteDraft === features.homeRoute
+                }
+                onClick={() => handleFeatureSave("homeRoute", homeRouteDraft)}
+            >
+                {savingKey === "homeRoute" ? "Guardando..." : "Guardar"}
+            </button>
+          </div>
+        </div>
+      </section>
 
       <div className="sf-list">
         {FEATURES.map((feature) => {
@@ -303,7 +369,7 @@ export default function AdminSiteFeatures() {
                 aria-label={`Activar ${feature.title}`}
                 className={`sf-switch ${activo ? "sf-switch--on" : ""}`}
                 disabled={guardando}
-                onClick={() => handleToggle(feature.key, !activo)}
+                onClick={() => handleFeatureSave(feature.key, !activo)}
               >
                 <span className="sf-knob" />
               </button>

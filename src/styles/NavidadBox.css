@@ -512,6 +512,44 @@
   flex-shrink: 0;
 }
 
+.nb-success-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  border-radius: 10px;
+  color: #bbf7d0;
+  font-family: var(--text-font);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.nb-success-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #14251a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.nb-whatsapp-fallback {
+  display: inline-block;
+  margin-top: 0.4rem;
+  color: var(--nb-accent);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 .nb-submit {
   width: 100%;
   padding: 1rem;

@@ -1,5 +1,6 @@
 export const DEFAULT_SITE_FEATURES = {
   drop: false,
+  homeRoute: "/navidad",
   youtubeBanner: false,
   youtubePopup: false,
   youtubeBannerTitle: "Drop 016 - Disponible en YouTube",
@@ -25,6 +26,14 @@ export const DEFAULT_SITE_FEATURES = {
   clubNotasPlaceholder: "Sellos, artistas o estilos que te gusten o prefieras evitar",
 };
 
+export const HOME_ROUTES = [
+  { path: "/", label: "Inicio de la tienda" },
+  { path: "/drop", label: "Próximo Drop" },
+  { path: "/tienda", label: "Catálogo de vinilos" },
+  { path: "/club", label: "BAWAX CLUB" },
+  { path: "/navidad", label: "Box Navidad" },
+];
+
 export const SITE_FEATURES_COLLECTION = "siteConfig";
 export const SITE_FEATURES_DOC_ID = "features";
 
@@ -35,6 +44,12 @@ export function normalizeSiteFeatures(value) {
 
   return SITE_FEATURE_KEYS.reduce((acc, key) => {
     const defaultVal = DEFAULT_SITE_FEATURES[key];
+    if (key === "homeRoute") {
+      acc[key] = HOME_ROUTES.some((route) => route.path === source[key])
+        ? source[key]
+        : defaultVal;
+      return acc;
+    }
     if (typeof defaultVal === "boolean") {
       acc[key] = typeof source[key] === "boolean" ? source[key] : defaultVal;
       return acc;
