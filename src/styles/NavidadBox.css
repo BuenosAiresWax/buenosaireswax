@@ -283,6 +283,22 @@
   color: var(--nb-accent);
 }
 
+.nb-package-price-block {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  gap: 0.3rem;
+}
+
+.nb-package-currency {
+  padding-left: 0.75rem;
+  color: rgba(244, 237, 226, 0.62);
+  font-family: var(--text-font);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .nb-package-items {
   margin: 0;
   padding: 0.25rem 0.85rem;
@@ -708,6 +724,10 @@
   }
 
   .nb-package-price {
+    align-self: center;
+  }
+
+  .nb-package-price-block {
     align-self: center;
   }
 

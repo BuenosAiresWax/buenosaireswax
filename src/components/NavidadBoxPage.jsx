@@ -244,7 +244,17 @@ function NavidadBoxPage() {
                 <div className="nb-package-content">
                   <h3 className="nb-package-name">{box.nombre}</h3>
                   <p className="nb-package-desc">{box.descripcion}</p>
-                  <p className="nb-package-price">{formatPrice(box.precio)}</p>
+                  <div
+                    className="nb-package-price-block notranslate"
+                    translate="no"
+                  >
+                    <p className="nb-package-price" translate="no">
+                      {formatPrice(box.precio)}
+                    </p>
+                    <span className="nb-package-currency">
+                      Pesos argentinos (ARS)
+                    </span>
+                  </div>
                   <ul className="nb-package-items">
                     {box.items.map((item) => (
                       <li key={item}>{item}</li>
@@ -272,7 +282,10 @@ function NavidadBoxPage() {
         <div className="nb-selected-box">
           {selectedBox ? (
             <strong>
-              {selectedBox.nombre} · {formatPrice(selectedBox.precio)}
+              {selectedBox.nombre} ·{" "}
+              <span className="notranslate" translate="no">
+                {formatPrice(selectedBox.precio)}
+              </span>
             </strong>
           ) : (
             <span>La caja no está disponible en este momento</span>
