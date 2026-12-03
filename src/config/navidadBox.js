@@ -13,7 +13,6 @@ export const BOX_NAVIDAD_PACKAGES = [
     items: [
       "1 vinilo de house o techno elegido a mano por BAWAX",
       "1 regalo sorpresa: bolso para discos o limpiador de vinilos",
-      "Se arma por pedido",
       "Envío a todo el país por Andreani (se paga aparte)",
       "Compra única: no es una suscripción y no se renueva",
     ],
