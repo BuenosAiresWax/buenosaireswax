@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email == "admin@gmail.com";
+    }
+
+    function isValidPedido() {
+      return request.resource.data.cliente is string &&
+        request.resource.data.telefono is string &&
+        request.resource.data.correo is string &&
+        request.resource.data.metodoEntrega is string &&
+        request.resource.data.total is number &&
+        request.resource.data.fecha is string &&
+        request.resource.data.productos is list &&
+        request.resource.data.productos.size() > 0;
+    }
+
+    function isValidBoxNavidad() {
+      return request.resource.data.boxId is string &&
+        request.resource.data.boxNombre is string &&
+        request.resource.data.precio is number &&
+        request.resource.data.precio > 0 &&
+        request.resource.data.cliente is string &&
+        request.resource.data.telefono is string &&
+        request.resource.data.correo is string &&
+        request.resource.data.direccion is string &&
+        request.resource.data.ciudad is string &&
+        request.resource.data.codigoPostal is string &&
+        request.resource.data.estado is string &&
+        request.resource.data.fechaAlta is string;
+    }
+
+    function isReservadosOnlyUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(["reservados"]);
+    }
+
+    match /productos/{productoId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || isReservadosOnlyUpdate();
+    }
+
+    match /productosTienda/{productoId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || isReservadosOnlyUpdate();
+    }
+
+    match /equipamiento/{productoId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || isReservadosOnlyUpdate();
+    }
+
+    match /pedidos/{pedidoId} {
+      allow create: if isValidPedido();
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /pedidosTienda/{pedidoId} {
+      allow create: if isValidPedido();
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /pedidosEquipamiento/{pedidoId} {
+      allow create: if isValidPedido();
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /clubvinilos/{emailId} {
+      allow create: if request.resource.data is map
+        && request.resource.data.correo is string
+        && request.resource.data.nombre is string;
+      allow read: if true;
+      allow update: if true;
+      allow delete: if isAdmin();
+
+      match /historialPagos/{pagoId} {
+        allow read: if isAdmin();
+        allow write: if false;
+      }
+    }
+
+    match /boxnavidad/{pedidoId} {
+      allow create: if isValidBoxNavidad();
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /siteConfig/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

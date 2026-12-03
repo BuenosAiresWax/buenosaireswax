@@ -27,6 +27,7 @@ function AppLayout() {
     ...(features.drop ? [{ to: "/drop", label: "Próximo Drop" }] : []),
     { to: "/tienda", label: "Tienda de Vinilos" },
     { to: "/club", label: "BAWAX CLUB" },
+    { to: "/navidad", label: "BOX NAVIDAD" },
   ];
 
   useEffect(() => {
@@ -112,6 +113,9 @@ function AppLayout() {
   const isVinylClubRoute =
     location.pathname === "/club" ||
     location.pathname.startsWith("/club/");
+  const isNavidadRoute =
+    location.pathname === "/navidad" ||
+    location.pathname.startsWith("/navidad/");
 
   return (
     <div
@@ -158,7 +162,7 @@ function AppLayout() {
       <Footer />
 
       {/* Player global persistente - se oculta visualmente en rutas específicas, pero nunca se desmonta */}
-      <div style={{ display: (!isMobile && !isDropAccessActive && !isEquipamientoRoute && !isVinylClubRoute) ? "block" : "none" }}>
+      <div style={{ display: (!isMobile && !isDropAccessActive && !isEquipamientoRoute && !isVinylClubRoute && !isNavidadRoute) ? "block" : "none" }}>
         <PlayerBar />
       </div>
     </div>

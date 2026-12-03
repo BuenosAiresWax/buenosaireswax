@@ -10,11 +10,13 @@ import DropGate from "./components/DropGate.jsx";
 import AdminRoute from "./components/AdminRoute.jsx";
 import AdminPedidosRealtimeRoute from "./components/AdminPedidosRealtimeRoute.jsx";
 import AdminVinylClubRoute from "./components/AdminVinylClubRoute.jsx";
+import AdminBoxNavidadRoute from "./components/AdminBoxNavidadRoute.jsx";
 import ProductPage from "./components/ProductPage.jsx";
 import AppLayout from "./components/AppLayout.jsx";
 import CatalogPage from "./components/CatalogPage.jsx";
 import CatalogAccessGate from "./components/CatalogAccessGate.jsx";
 import VinylClubPage from "./components/VinylClubPage.jsx";
+import NavidadBoxPage from "./components/NavidadBoxPage.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -58,6 +60,7 @@ createRoot(document.getElementById("root")).render(
                   }
                 />
                 <Route path="club" element={<VinylClubPage />} />
+                <Route path="navidad" element={<NavidadBoxPage />} />
               </Route>
               <Route path="/admin" element={<AdminRoute />} />
               <Route
@@ -67,6 +70,10 @@ createRoot(document.getElementById("root")).render(
               <Route
                 path="/admin/club"
                 element={<AdminVinylClubRoute />}
+              />
+              <Route
+                path="/admin/box-navidad"
+                element={<AdminBoxNavidadRoute />}
               />
             </Routes>
           </HashRouter>
