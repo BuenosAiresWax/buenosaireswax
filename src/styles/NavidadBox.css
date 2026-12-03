@@ -618,7 +618,8 @@
   }
 
   .nb-packages.single .nb-package-image img {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: auto;
+    object-fit: contain;
   }
 
   .nb-package {
